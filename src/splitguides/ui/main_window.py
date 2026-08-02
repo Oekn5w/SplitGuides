@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from jinja2 import Environment, FileSystemLoader, Template
 from PySide6 import QtCore
 from PySide6.QtGui import QColorConstants, QCursor, QIcon, QMouseEvent, QAction
-from PySide6.QtWidgets import QMainWindow, QFileDialog, QMenu, QErrorMessage
+from PySide6.QtWidgets import QMainWindow, QFileDialog, QMenu, QErrorMessage, QToolButton, QWidget, QHBoxLayout
 from PySide6.QtWebEngineCore import QWebEngineSettings
 
 from .color import rgba_to_qss
@@ -76,6 +76,33 @@ class MainWindow(QMainWindow):
         self.ui.setupUi(self)
         self.icon = QIcon(icon_file)
         self.setWindowIcon(self.icon)
+
+        # Setup statusbar buttons
+        btn_dec_offset = QToolButton(self)
+        btn_dec_offset.setText("<")
+        btn_dec_offset.setToolTip("Decrease Split Offset")
+        btn_dec_offset.clicked.connect(self.decrease_offset)
+
+        btn_reset_offset = QToolButton(self)
+        btn_reset_offset.setText("•")
+        btn_reset_offset.setToolTip("Reset Split Offset")
+        btn_reset_offset.clicked.connect(self.reset_offset)
+
+        btn_inc_offset = QToolButton(self)
+        btn_inc_offset.setText(">")
+        btn_inc_offset.setToolTip("Increase Split Offset")
+        btn_inc_offset.clicked.connect(self.increase_offset)
+
+        container = QWidget(self)
+        layout = QHBoxLayout(container)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(2)
+        layout.addWidget(btn_dec_offset)
+        layout.addWidget(btn_reset_offset)
+        layout.addWidget(btn_inc_offset)
+
+        self.ui.statusbar.addPermanentWidget(QWidget(self)) # Empty widet to draw vertical separator
+        self.ui.statusbar.addPermanentWidget(container)
 
         # Initial statusbar message
         self.ui.statusbar.showMessage("Not connected to server.")
@@ -212,21 +239,19 @@ class MainWindow(QMainWindow):
         if sys.platform == "win32":
             self.hotkey_manager.disable_hotkeys()
 
-            self.split_offset = 0  # Reset the offset as you can no longer change it
-            if not self.ls.is_connected():
-                self.update_notes(0)
-
     def increase_offset(self):
         self.split_offset += 1
-        if not self.ls.is_connected():
-            self.update_notes(0)
-            self.update_StatusMessage()
-        else:
-            self.update_notes(self.split_index)
-            self.update_StatusMessage()
+        self.split_offset_changed()
 
     def decrease_offset(self):
         self.split_offset -= 1
+        self.split_offset_changed()
+
+    def reset_offset(self):
+        self.split_offset = 0
+        self.split_offset_changed()
+
+    def split_offset_changed(self):
         # Rerender if not connected (if connected this will happen automatically)
         if not self.ls.is_connected():
             self.update_notes(0)
