@@ -347,14 +347,17 @@ class MainWindow(QMainWindow):
         if self.notefile:
             # Reset split index and load notes
             self.notes = Notes.from_file(
-                self.notefile, separator=self.settings.split_separator
+                self.notefile,
+                separator=self.settings.split_separator,
+                splits_prev=self.settings.previous_splits,
+                splits_next=self.settings.next_splits
             )
             # Remember this notes folder next time notes are loaded.
             self.settings.notes_folder = str(Path(self.notefile).parent)
             # Reset the split offset
             self.split_offset = 0
 
-            self.update_notes(idx=0, refresh=True)
+            self.update_notes(idx=self.split_index, refresh=True)
 
     def render_blank(self):
         """Render the initial blank template."""
@@ -389,7 +392,7 @@ class MainWindow(QMainWindow):
                 font_color=self.settings.font_color,
                 bg_color="transparent",
                 css=self.css,
-                notes=self.notes.render_splits(start, end),
+                notes=self.notes.render_splits(idx),
             )
 
             note_uri = Path(self.notefile).absolute().as_uri()
@@ -432,12 +435,7 @@ class MainWindow(QMainWindow):
 
             # Reread notes with separator
             if self.notefile:
-                self.notes = Notes.from_file(
-                    self.notefile, separator=self.settings.split_separator
-                )
-                # Reset the offset
-                self.split_offset = 0
-                self.update_notes(self.split_index, refresh=True)
+                self.reload_notes()
             else:
                 self.render_blank()
 

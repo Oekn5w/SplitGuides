@@ -8,6 +8,7 @@ import bleach
 import bleach.sanitizer
 import bleach.css_sanitizer
 import markdown
+import re
 
 
 PERMITTED_TAGS = {
@@ -73,7 +74,7 @@ class Notes:
 
     """
 
-    def __init__(self, note_stream, separator="", *, preprocessor=None):
+    def __init__(self, note_stream, separator="", splits_prev=0, splits_next=2, *, preprocessor=None):
         """
         Note_stream should be an iterable object providing notes line by line
 
@@ -95,6 +96,13 @@ class Notes:
 
         self.preprocessor = preprocessor
         self.separator = separator
+        self.splits_prev = splits_prev
+        self.splits_next = splits_next
+
+        if self.separator == "":
+            self.sep_pattern = re.compile(r"^$")
+        else:
+            self.sep_pattern = re.compile(r"^" + re.escape(self.separator) + r"(\d*)$")
 
         self.notes = []
         self.get_notes(note_stream)
@@ -111,27 +119,36 @@ class Notes:
         """
         split_notes = []
         split = []
+        current_index = 0
         for line in note_stream:
             line = line.rstrip()  # remove newlines
             if line.startswith("[") and line.endswith("]"):
-                pass  # Ignore comment lines
-            elif line == self.separator:
+                continue  # Ignore comment lines
+
+            match = self.sep_pattern.match(line)
+            if match is not None:
                 # If the split is empty and the separator is blank
                 # Ignore the break
                 if not (split or self.separator):
                     continue
+
                 # Split segment on separator
-                split_notes.append("\n".join(split))
+                notes_splitlength = 1
+                if len(match.groups()) == 1 and len(match.group(1)) > 0:
+                    notes_splitlength = max(1,int(match.group(1)))
+                
+                split_notes.append((current_index, current_index + notes_splitlength - 1, "\n".join(split)))
+                current_index += notes_splitlength
                 split = []
             else:
                 split.append(line)
         else:
-            split_notes.append("\n".join(split))
+            split_notes.append((current_index, current_index, "\n".join(split)))
 
         self.notes = split_notes
 
     @classmethod
-    def from_file(cls, path, separator=""):
+    def from_file(cls, path, separator="", splits_prev=0, splits_next=2):
         """
         Helper method to parse a set of notes read from a given file path.
 
@@ -148,10 +165,10 @@ class Notes:
             preprocessor = None
 
         with open(path, "r", encoding="utf-8") as f:
-            notes = Notes(f, separator, preprocessor=preprocessor)
+            notes = Notes(f, separator, splits_prev, splits_next, preprocessor=preprocessor)
         return notes
 
-    def render_splits(self, start, end):
+    def render_splits(self, main_index):
         """
         Render the notes as a list of text items for HTML
 
@@ -159,21 +176,34 @@ class Notes:
         :param end: Split index to end rendering
         :return: notes
         """
+        note_index = len(self.notes) - 1
+        for note_index_loop in range(len(self.notes)):
+            if main_index >= self.notes[note_index_loop][0] and main_index <= self.notes[note_index_loop][1]:
+                note_index = note_index_loop
+                break
+
+        start = note_index - self.splits_prev
         start = max(start, 0)
+        end = note_index + self.splits_next + 1
         end = min(end, len(self.notes))
+        start = min(start, len(self.notes) - 1)
 
         result = []
 
-        if start >= end:
-            result = ["<h1>End of Splits</h1>"]
-        else:
-            for idx in range(start, end):
-                raw_split = self.notes[idx]
+        for idx in range(start, end):
+            if idx < len(self.notes)-1:
+                raw_split = self.notes[idx][2]
                 if self.preprocessor:
                     split = self.preprocessor.process(raw_split)
                 else:
                     split = raw_split
-                result.append(split)
+                if idx == note_index:
+                    ls_splits_remaining = self.notes[note_index][1] - main_index + 1
+                    if (self.notes[note_index][1] - self.notes[note_index][0]) > 0:
+                        split+="\n<br/><small>(Remaining splits: " + str(ls_splits_remaining) + ")</small>"
+            else:
+                split = "<h1>End of Splits</h1>"
+            result.append(split)
 
         # If in safe mode clean the HTML of unsafe data
         if self.safe_mode:
