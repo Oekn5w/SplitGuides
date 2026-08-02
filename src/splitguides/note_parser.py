@@ -172,8 +172,7 @@ class Notes:
         """
         Render the notes as a list of text items for HTML
 
-        :param start: Split index to start rendering
-        :param end: Split index to end rendering
+        :param main_index: Split index to rendering
         :return: notes
         """
         note_index = len(self.notes) - 1

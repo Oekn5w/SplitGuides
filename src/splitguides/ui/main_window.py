@@ -409,9 +409,6 @@ class MainWindow(QMainWindow):
         idx = max(idx, 0)
 
         if self.notefile and self.notes and (idx != self.split_index or refresh):
-            start = idx - self.settings.previous_splits
-            end = idx + self.settings.next_splits + 1
-
             html = self.template.render(
                 font_size=self.settings.font_size,
                 font_color=self.settings.font_color,
