@@ -281,6 +281,7 @@ class MainWindow(QMainWindow):
         """Store the new window height and width to keep it between launches."""
         self.settings.width = self.width()
         self.settings.height = self.height()
+        self.update_StatusMessage()
         event.accept()
     
     def moveEvent(self, event):
@@ -424,11 +425,44 @@ class MainWindow(QMainWindow):
     
     def update_StatusMessage(self):
         conn_status = self.ls.client.connection.get_connection_friendly_name()
-        if conn_status == "":
-            msgLS = "Trying to connect to Livesplit"
-        else:
-            msgLS = "Connected to Livesplit via " + conn_status
-        self.ui.statusbar.showMessage(f"{msgLS} | Split Index rendered: {self.split_index} | Split Offset to LS: {self.split_offset}")
+        connected = (conn_status != "")
+
+        metrics = self.ui.statusbar.fontMetrics()
+
+        available_width = self.ui.statusbar.width() - 30
+        for widget in self.ui.statusbar.findChildren(QWidget):
+            if widget.parent() is self.ui.statusbar:
+                available_width -= widget.width()
+        
+        new_status = f"{f"Connected to Livesplit via {conn_status}" if connected else "Trying to connect to Livesplit"} | Split Index rendered: {self.split_index} | Split Offset to LS: {self.split_offset}"
+        if metrics.horizontalAdvance(new_status) <= available_width:
+            self.ui.statusbar.showMessage(new_status)
+            return
+
+        new_status = f"{f"Connected via {conn_status}" if connected else "Trying to connect"} | Split Index rendered: {self.split_index} | Split Offset to LS: {self.split_offset}"
+        if metrics.horizontalAdvance(new_status) <= available_width:
+            self.ui.statusbar.showMessage(new_status)
+            return
+
+        new_status = f"{f"Connected via {conn_status}" if connected else "Trying to connect"} | Index rendered: {self.split_index} | Offset to LS: {self.split_offset}"
+        if metrics.horizontalAdvance(new_status) <= available_width:
+            self.ui.statusbar.showMessage(new_status)
+            return
+
+        new_status = f"{f"Connected via {conn_status}" if connected else "Trying to connect"} | Index: {self.split_index} | Offset: {self.split_offset}"
+        if metrics.horizontalAdvance(new_status) <= available_width:
+            self.ui.statusbar.showMessage(new_status)
+            return
+
+        new_status = f"{conn_status if connected else "Connecting ..."} | Index: {self.split_index} | Offset: {self.split_offset}"
+        if metrics.horizontalAdvance(new_status) <= available_width:
+            self.ui.statusbar.showMessage(new_status)
+            return
+
+        new_status = f"{"Connecting ... | " if not connected else ""}Index: {self.split_index} | Offset: {self.split_offset}"
+        if metrics.horizontalAdvance(new_status) <= available_width:
+            self.ui.statusbar.showMessage(new_status)
+            return
 
     def open_settings(self):
         """Open the settings dialog, refresh everything if the settings have changed."""
