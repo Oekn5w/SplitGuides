@@ -120,12 +120,24 @@ class LivesplitConnection(Prefab):
 
 class LivesplitMessaging(Prefab):
     connection: LivesplitConnection
+    visual_split_command_supported : int = -1
 
     def connect(self) -> bool:
-        return self.connection.connect()
+        self.visual_split_command_supported = -1
+        if self.connection.connect():
+            self.send("getvisualsplitindex")
+            result = self.connection.receive()
+            if result == b"":
+                self.visual_split_command_supported = 0
+            else:
+                self.visual_split_command_supported = 1
+            return True
+        else:
+            return False
 
     def close(self) -> None:
         self.connection.close()
+        self.visual_split_command_supported = -1
 
     def send(self, message: str) -> None:
         m = message.encode("UTF8")
@@ -274,7 +286,10 @@ class LivesplitMessaging(Prefab):
         return self.receive("time")
 
     def get_split_index(self) -> int:
-        self.send("getsplitindex")
+        if self.visual_split_command_supported == 1:
+            self.send("getvisualsplitindex")
+        else:
+            self.send("getsplitindex")
         return self.receive("int")
 
     def get_current_split_name(self) -> str:

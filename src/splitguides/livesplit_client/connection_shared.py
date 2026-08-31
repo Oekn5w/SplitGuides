@@ -91,14 +91,9 @@ class ConnectionTCP(ConnectionTypeBase):
         try:
             data_received = self.sock.recv(BUFFER_SIZE)
         except socket.timeout:
-            raise TimeoutError(
-                "No response received from the server within "
-                f"the timeout period ({self.timeout}s)"
-            )
+            # No response
+            data_received = b""
         except OSError:
-            self.closed_by_host()
-
-        if data_received == b"":
             self.closed_by_host()
 
         return data_received
