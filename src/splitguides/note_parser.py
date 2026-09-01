@@ -190,7 +190,7 @@ class Notes:
         result = []
 
         for idx in range(start, end):
-            if idx < len(self.notes)-1:
+            if idx == 0 or idx < len(self.notes)-1:
                 raw_split = self.notes[idx][2]
                 if self.preprocessor:
                     split = self.preprocessor.process(raw_split)

@@ -29,9 +29,9 @@ notes_split_delimiter = "\n".join(
 
 def assert_notes_match(notes):
     assert len(notes.notes) == 3
-    assert notes.notes[0] == "\n".join([notes_base[0], notes_base[2]])
-    assert notes.notes[1] == "\n".join(notes_base[6:8])
-    assert notes.notes[2] == "\n".join([notes_base[-1]])
+    assert notes.notes[0] == (0,0,"\n".join([notes_base[0], notes_base[2]]))
+    assert notes.notes[1] == (1,1,"\n".join(notes_base[6:8]))
+    assert notes.notes[2] == (2,2,"\n".join([notes_base[-1]]))
 
 
 @pytest.mark.parametrize(
@@ -53,7 +53,7 @@ def test_render():
 
     expected = "This is the first split<br>\nThere is some text here<br>"
 
-    assert notes.render_splits(0, 1)[0] == expected
+    assert notes.render_splits(0)[0] == expected
 
 
 @pytest.mark.parametrize(
@@ -70,7 +70,7 @@ def test_render_safe(safe_mode, expected):
 
     notes.safe_mode = safe_mode
 
-    result = notes.render_splits(0, 1)
+    result = notes.render_splits(0)
     assert result[0] == expected
 
 

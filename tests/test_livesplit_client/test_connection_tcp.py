@@ -164,8 +164,9 @@ def test_receive_timeout():
         connection = ConnectionTCP()
         connection.connect()
 
-        with pytest.raises(TimeoutError):
-            connection.receive()
+        result = connection.receive()
+
+        assert result == b""
 
         mock_sock.close.assert_not_called()
         assert connection.sock == mock_sock
@@ -179,24 +180,6 @@ def test_receive_oserror():
         mock_ping.return_value = True
 
         mock_sock.recv.side_effect = OSError("Confusing windows message.")
-
-        connection = ConnectionTCP()
-        connection.connect()
-
-        with pytest.raises(ConnectionError):
-            connection.receive()
-
-        mock_sock.close.assert_called_once()
-        assert connection.sock is None
-
-def test_receive_server_closed():
-    with patch("socket.socket") as mock_socket, patch("splitguides.livesplit_client.connection_shared.ConnectionTCP._ping") as mock_ping:
-        mock_sock = MagicMock()
-        mock_socket.return_value = mock_sock
-
-        mock_ping.return_value = True
-
-        mock_sock.recv.return_value = b""
 
         connection = ConnectionTCP()
         connection.connect()

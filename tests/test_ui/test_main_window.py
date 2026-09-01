@@ -163,7 +163,7 @@ def test_open_notes(qtbot, fake_link):
             "Note Files (*.txt *.md *.html);;All Files (*.*)",
         )
 
-        mock_notes.assert_called_once_with(fake_file, separator="")
+        mock_notes.assert_called_once_with(fake_file, separator="", splits_prev=0, splits_next=2)
 
         assert main_window.settings.notes_folder == str(fake_folder)
 
@@ -215,7 +215,7 @@ def test_update_notes(qtbot, fake_link, idx):
 
     used_idx = max(idx, 0)
 
-    fake_notes.render_splits.assert_called_once_with(used_idx - 0, used_idx + 3)
+    fake_notes.render_splits.assert_called_once_with(used_idx - 0)
     fake_template.render.assert_called_once_with(
         font_size=main_window.settings.font_size,
         font_color=main_window.settings.font_color,
@@ -268,6 +268,6 @@ def test_open_settings(qtbot, fake_link):
         fake_link.assert_called_with(main_window.client, main_window)
         assert fake_link_inst.start_loops.call_count == 2
 
-        mock_notes.assert_called_once_with("fake_file", separator="/split")
+        mock_notes.assert_called_once_with("fake_file", separator="/split", splits_prev=0, splits_next=2)
 
 # fmt: on
