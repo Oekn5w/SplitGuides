@@ -8,12 +8,20 @@ Requires *livesplit server* to be running.
 Includes a server version for rendering notes in browsers on another device
 (eg: tablet/phone).
 
+## Additional features in the Oekn5w Fork
+
+* Scroll through the notes when not running synced with the Subsplit layout component. Also requires the Livesplit fork.
+* Websocket and Named Pipe support
+* Add a number after the separator to keep these notes for a couple of splits (e.g. `---split---3` with `---split---` as configured separator)
+* Status message adapts to window width
+* Buttons in the status bar to change notes even without hotkeys
+
 ## Install/Setup ##
 
 ### Standalone Bundle for Windows ###
 
 1. Download `SplitGuides_v<VERSION>.zip` from the
-   [**releases page**](https://github.com/DavidCEllis/SplitGuides/releases)
+   [**releases page**](https://github.com/Oekn5w/SplitGuides/releases)
    Where `<VERSION>` is the version number of the release.
 2. Extract anywhere and run *splitguides.exe*
 
@@ -27,7 +35,7 @@ platforms.
 
 * Install and run the latest release with `uvx splitguides`
 * Install and run the current main branch from GitHub with
-  `uvx --from git+https://github.com/DavidCEllis/SplitGuides splitguides`
+  `uvx --from git+https://github.com/Oekn5w/SplitGuides splitguides`
 
 ## Usage ##
 
@@ -39,10 +47,10 @@ platforms.
 
 If you are already using the Livesplit Server for something else,
 this appliction shouldn't interfere with that, but only a TCP or a Websocket server can be running at a time.
-You can change the connection to Livesplit that will be used in the settings.
+The connections are automatically tried one after the other.
 There are 3 options:
 * Named Pipe
-* TCP Server (default)
+* TCP Server
 * Websocket Server
 The Named Pipe does not use the hostname and port, it should "just work", as long as livesplit is running on the same PC.
 
