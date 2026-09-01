@@ -57,6 +57,7 @@ build = [
 
 [tool.setuptools_scm]
 version_file = "src/splitguides/_version.py"
+tag_regex='^(?:[\w-]+-)?(?P<version>[vV]?\d+(?:\.\d+){0,3}[^\+]*)(?:\+.*)?$'
 version_file_template = """
 __version__ = "{version}"
 __version_tuple__ = {version_tuple}

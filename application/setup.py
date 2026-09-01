@@ -58,7 +58,7 @@ if __name__ == "__main__":
         print("Cleaning up build path")
         for f in itertools.chain(
             build_path.glob("exe.*"),
-            build_path.glob("SplitGuides_v*"),
+            build_path.glob("SplitGuides_*"),
         ):
             if f.is_dir():
                 print(f"Removing: {f}")
@@ -77,10 +77,10 @@ if __name__ == "__main__":
     )
 
     app_path = list(build_path.glob("exe.*"))[0]
-    output_folder = app_path.with_name(f"SplitGuides_v{splitguides.__version__}")
+    output_folder = app_path.with_name(f"SplitGuides_build")
     app_path.rename(output_folder)
 
-    zip_path = f"{output_folder}.zip"
+    zip_path = f"{app_path.with_name(f"SplitGuides_v{splitguides.__version__}")}.zip"
 
     print(f"Building zip archive at {zip_path}")
     subprocess.run([
