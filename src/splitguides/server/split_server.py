@@ -38,7 +38,13 @@ def notes_page():
     """
     global notefile
     assert notefile is not None
-    return render_template(settings.html_template_file, notefile=notefile.stem)
+    return render_template(
+        settings.html_template_file,
+        notefile=notefile.stem,
+        font_size=settings.font_size,
+        font_color=settings.font_color,
+        bg_color=settings.background_color
+    )
 
 
 @app.route("/splits")
@@ -82,10 +88,7 @@ def split():
 
                         last_update = now
                         current_note_index = new_index
-                        split_text = notes.render_splits(
-                            new_index - settings.previous_splits,
-                            new_index + settings.next_splits + 1,
-                        )
+                        split_text = notes.render_splits(new_index)
                         if len(split_text) > 0:
                             # Remove newlines from the notes as they break the send
                             data = "".join(split_text).replace("\n", "")
@@ -130,7 +133,11 @@ def get_notes(parent):
 
     if filepath:
         notefile = Path(filepath)
-        notes = Notes.from_file(notefile, settings.split_separator)
+        notes = Notes.from_file(notefile,
+            separator=settings.split_separator,
+            splits_prev=settings.previous_splits,
+            splits_next=settings.next_splits
+        )
 
         settings.notes_folder = str(notefile.parent)
         settings.save()
