@@ -30,6 +30,12 @@ PERMITTED_TAGS = {
     "img",
     "video",
     "source",
+    "table",
+    "thead",
+    "tbody",
+    "tr",
+    "th",
+    "td",
 }
 
 PERMITTED_ATTRIBUTES = {
